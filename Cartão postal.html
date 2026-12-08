@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartão Postal Espacial</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100dvh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f2f2f2;
+    font-family:Arial,sans-serif;
+}
+
+.container{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.scene{
+ width:min(500px, 95vw);
+ aspect-ratio:10/7;
+ perspective:1200px;
+}
+
+.card{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform .9s ease;
+    cursor:pointer;
+}
+
+.card.flipped{
+    transform:rotateY(180deg);
+}
+
+.face{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:12px;
+    overflow:hidden;
+    backface-visibility:hidden;
+    box-shadow:0 15px 40px rgba(0,0,0,.25);
+}
+
+/* ---------- FRENTE ---------- */
+
+.front{
+    background:#020617;
+}
+
+#spaceCanvas{
+    width:100%;
+    height:100%;
+    display:block;
+}
+
+/* ---------- VERSO ---------- */
+
+.back{
+    background:#f7f2e8;
+    transform:rotateY(180deg);
+    color:#2b2b2b;
+}
+
+.postcard{
+    width:100%;
+    height:100%;
+    display:flex;
+    position:relative;
+}
+
+/* Linha central clássica dos postais */
+
+.postcard::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:25px;
+    bottom:25px;
+    width:2px;
+    background:#707070;
+}
+
+/* LADO DA MENSAGEM */
+
+.message-side{
+    width:50%;
+    padding:35px 25px;
+    display:flex;
+    flex-direction:column;
+}
+
+.message-side h2{
+    font-family:'Press Start 2P', monospace;
+    font-size:.7rem;
+    line-height:1.6;
+    margin:0 0 25px 0;
+    color:#0f172a;
+}
+
+.message-side p{
+    font-family:'Press Start 2P', monospace;
+    font-size:.55rem;
+    line-height:2;
+    margin-bottom:18px;
+}
+
+.small-message{
+ font-family:Georgia, serif !important;
+ font-size:0.60rem !important;
+ line-height:1.4;
+ font-style:italic;
+ opacity:0.55;
+
+ margin-top:auto;
+ margin-bottom:0;
+}
+
+/* LADO ENDEREÇO */
+
+.address-side{
+ width:40%;
+ padding:25px;
+ position:relative;
+
+ display:flex;
+ flex-direction:column;
+
+ margin-left:auto;
+}
+
+/* Área do selo */
+
+.stamp{
+    position:absolute;
+    top:25px;
+    right:25px;
+
+    width:70px;
+    height:70px;
+
+    border:2px dashed #444;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+
+    text-align:center;
+
+    font-family:'Press Start 2P', monospace;
+    font-size:.45rem;
+    line-height:1.5;
+
+    color:#0f172a;
+}
+
+/* Linhas do endereço */
+
+.address-text{
+    margin-top:auto;
+
+    font-family:'Press Start 2P', monospace;
+    font-size:.38rem;
+    line-height:2.1;
+
+    color:#374151;
+    text-align:right;
+}
+
+.address-text p{
+    margin:0 0 14px 0;
+}
+
+.address-text strong{
+    color:#111827;
+}
+
+.instrucao{
+    text-align:center;
+    color:#666;
+    font-size:.9rem;
+    margin-top:20px;
+}
+
+.container{
+ display:flex;
+ flex-direction:center;
+ align-items:center;
+}
+
+@media (max-width:600px){
+
+    .message-side{
+        padding:20px 15px;
+    }
+
+    .message-side h2{
+        font-size:.5rem;
+        line-height:1.5;
+    }
+
+    .message-side p{
+        font-size:.35rem;
+        line-height:1.8;
+    }
+
+    .small-message{
+        font-size:.28rem !important;
+    }
+
+    .address-text{
+        font-size:.24rem;
+        line-height:1.8;
+    }
+
+    .stamp{
+        width:60px;
+        height:60px;
+        top:15px;
+        right:15px;
+        font-size:.3rem;
+    }
+
+    .postcard::before{
+        top:15px;
+        bottom:15px;
+    }
+
+    .instrucao{
+        display:none;
+    }
+}
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+
+<div class="scene">
+
+    <div class="card" id="cartao">
+
+        <div class="face front">
+            <canvas id="spaceCanvas"></canvas>
+        </div>
+
+       <div class="face back">
+
+    <div class="postcard">
+
+        <div class="message-side">
+
+            <h2>Estrela Cadente</h2>
+
+            <p>
+                Será que em meio a tanto espaço, algum dia vamos nos cruzar?.
+            </p>
+
+            <p class="small-message">
+                Mensagem enviada através do vazio cósmico.
+            </p>
+
+        </div>
+
+        <div class="address-side">
+
+            <div class="stamp">
+                ★<br>
+                SPACE<br>
+                MAIL
+            </div>
+
+<div class="address-text">
+
+<p>
+ <strong>BETELGUESE</strong>
+ <br>
+ (HIP 27989)
+</p>
+
+<p>
+ Ombro Direito da Constelação de Órion
+</p>
+
+<p>
+ AR 05h 55m 10s | Dec +07° 24′ 25″ | ~640 anos-luz
+</p>
+
+<p>
+Universo Observável
+</p>
+
+</div>
+
+</div>
+<script>
+
+// --------------------
+// VIRAR CARTÃO
+// --------------------
+
+const cartao = document.getElementById('cartao');
+
+cartao.addEventListener('click', () => {
+    cartao.classList.toggle('flipped');
+});
+
+// --------------------
+// CANVAS
+// --------------------
+
+const canvas = document.getElementById('spaceCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+}
+
+resizeCanvas();
+
+window.addEventListener('resize', () => {
+    resizeCanvas();
+    createStars();
+});
+
+window.addEventListener(
+ 'orientationchange',
+ () => {
+     resizeCanvas();
+     createStars();
+ }
+);
+
+// --------------------
+// ESTRELAS
+// --------------------
+
+const stars = [];
+
+const STAR_COUNT = 250;
+
+function createStars(){
+
+    stars.length = 0;
+
+    for(let i = 0; i < STAR_COUNT; i++){
+
+        stars.push({
+
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+
+            size:
+                Math.random() < 0.85
+                ? 2
+                : 3,
+
+            phase:
+                Math.random() *
+                Math.PI *
+                2,
+
+            speed:
+                0.00025 +
+                Math.random() *
+                0.002
+        });
+    }
+}
+
+createStars();
+
+// --------------------
+// ESTRELA CADENTE
+// --------------------
+
+let shootingStar = null;
+
+let nextMeteorTime =
+    performance.now() +
+    5000;
+
+function createMeteor(){
+
+    shootingStar = {
+
+        x:
+            Math.random() *
+            canvas.width *
+            0.5,
+
+        y:
+            Math.random() *
+            canvas.height *
+            0.3,
+
+        vx: 4,
+        vy: 2,
+
+        life: 0,
+
+        maxLife: 120
+    };
+}
+
+// --------------------
+// ANIMAÇÃO
+// --------------------
+
+function drawSpace(){
+
+    const t =
+        performance.now() *
+        0.25;
+
+    ctx.fillStyle = '#020617';
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    // ESTRELAS
+
+    stars.forEach(star => {
+
+        const brightness =
+            (
+                Math.sin(
+                    t * star.speed +
+                    star.phase
+                ) + 1
+            ) / 2;
+
+        ctx.globalAlpha =
+            0.1 +
+            brightness * 0.9;
+
+        ctx.fillStyle = '#ffffff';
+
+        ctx.fillRect(
+            Math.floor(star.x),
+            Math.floor(star.y),
+            star.size,
+            star.size
+        );
+    });
+
+    ctx.globalAlpha = 1;
+
+    // ESTRELA CADENTE
+
+    const now = performance.now();
+
+    if(
+        !shootingStar &&
+        now > nextMeteorTime
+    ){
+
+        createMeteor();
+
+        nextMeteorTime =
+            now +
+            5000 +
+            Math.random() * 15000;
+    }
+
+    if(shootingStar){
+
+        shootingStar.x += shootingStar.vx;
+        shootingStar.y += shootingStar.vy;
+
+        shootingStar.life++;
+
+        const alpha =
+            1 -
+            (
+                shootingStar.life /
+                shootingStar.maxLife
+            );
+
+        // brilho
+
+        ctx.beginPath();
+
+        ctx.arc(
+            shootingStar.x,
+            shootingStar.y,
+            5,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle =
+            `rgba(255,255,255,${alpha})`;
+
+        ctx.fill();
+
+        // rastro
+
+        const gradient =
+            ctx.createLinearGradient(
+                shootingStar.x,
+                shootingStar.y,
+                shootingStar.x - 180,
+                shootingStar.y - 90
+            );
+
+        gradient.addColorStop(
+            0,
+            `rgba(255,255,255,${alpha})`
+        );
+
+        gradient.addColorStop(
+            1,
+            'rgba(255,255,255,0)'
+        );
+
+        ctx.strokeStyle =
+            gradient;
+
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            shootingStar.x,
+            shootingStar.y
+        );
+
+        ctx.lineTo(
+            shootingStar.x - 180,
+            shootingStar.y - 90
+        );
+
+        ctx.stroke();
+
+        if(
+            shootingStar.life >
+            shootingStar.maxLife
+        ){
+            shootingStar = null;
+        }
+    }
+
+    requestAnimationFrame(
+        drawSpace
+    );
+}
+
+drawSpace();
+
+</script>
+
+</body>
+</html>
